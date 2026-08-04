@@ -11,16 +11,16 @@ senders. Then exit. That is the whole product.
 
 ## Install
 
-Homebrew (private tap today; public GitHub mirror for installers):
-
 ```sh
-brew tap nate/tools ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/homebrew-tools.git
-brew install nate/tools/noise-watch
+brew tap nwalker85/tools
+brew install noise-watch
 ```
 
 From source:
 
 ```sh
+git clone https://github.com/nwalker85/noise-watch
+cd noise-watch
 swift build -c release --disable-sandbox
 cp .build/release/noise-watch /usr/local/bin/   # or anywhere on PATH
 ```
@@ -39,7 +39,7 @@ noise-watch --version
 
 - Polls CoreAudio process clients (who is actually holding audio output)
 - Reads Notification Center's on-disk records via the system SQLite library
-- Resolves display names through AppKit (`NSWorkspace` / running apps)
+- Resolves display names through AppKit (`NSWorkspace` / running apps / `proc_pidpath`)
 - Optional live mode for catching short chirps
 
 It does not mute apps, edit preferences, or phone home.
@@ -51,12 +51,9 @@ It does not mute apps, edit preferences, or phone home.
 | `NoiseWatchCore` | library: CoreAudio, notifications, formatting |
 | `NoiseWatchCLI` | executable: [ArgumentParser](https://github.com/apple/swift-argument-parser) |
 
-## Project Factory note
+## See also
 
-There is not yet a `swift-cli` lane in `repo-baselines`. This repo is the living
-precedent (`package-surface.json`). After `0.3.0` lands, promote a
-`templates/swift-cli` baseline from this shape — do not bulk-apply templates
-onto this repo.
+[The Beep](https://ravenhelm.ai/signals/the-beep/) — the field note that shipped this tool.
 
 ## License
 
