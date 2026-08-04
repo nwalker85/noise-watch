@@ -1,0 +1,23 @@
+name: ci
+
+# Swift/macOS CLI. Needs Xcode. Prefer a macOS Forgejo runner when available;
+# on docker-only fleets this workflow should be skipped or marked required only
+# on macos labels.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  smoke:
+    runs-on: macos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build -c release --disable-sandbox
+      - name: Test
+        run: swift test --disable-sandbox
+      - name: Smoke
+        run: ./scripts/smoke.sh

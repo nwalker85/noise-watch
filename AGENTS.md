@@ -2,7 +2,13 @@
 
 This repository owns the Swift source for the `noise-watch` macOS CLI.
 
-## Boundaries
+## Source Of Truth
+
+- Primary git: Forgejo `nate/noise-watch`
+- Package surface: `package-surface.json` (Homebrew tap `nate/tools`)
+- Formula: `nate/homebrew-tools` → `Formula/noise-watch.rb`
+
+## Guardrails
 
 - Keep the tool macOS-only unless a cross-platform abstraction is explicitly
   designed. The implementation relies on AppKit, CoreAudio, and macOS
@@ -11,25 +17,29 @@ This repository owns the Swift source for the `noise-watch` macOS CLI.
 - Do not edit `/Applications/Cursor.app` or other app bundles to silence apps.
   Prefer user settings, Notification Center preferences, and reversible local
   configuration.
-- Use `apply_patch` for source and documentation edits.
+- Never push directly to `main`. PR process always.
+- Do not bulk-apply Project Factory templates onto this existing repo. Gap-apply
+  only; promote a `swift-cli` baseline after this harden ships.
 
 ## Build And Verify
 
 ```sh
-swift build
-swift run noise-watch --once --notifications
-swift build -c release
+swift build -c release --disable-sandbox
+swift test --disable-sandbox
+./scripts/smoke.sh
+swift run noise-watch --no-notifications
 ```
 
-For Homebrew packaging, update the private tap repository:
+## Layout
 
-```sh
-brew tap nate/tools ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/homebrew-tools.git
-brew install nate/tools/noise-watch
-```
+- `NoiseWatchCore` — CoreAudio, Notification Center SQLite, formatting
+- `NoiseWatchCLI` — Apple ArgumentParser entrypoint (`noise-watch`)
+- Homebrew formula lives in `nate/homebrew-tools`
 
-## Release Notes
+## Release
 
-Use SemVer. Until the CLI behavior settles, releases stay under `0.y.z`.
-Breaking CLI flag or JSON output changes require a MINOR bump while the project
-is pre-1.0.
+1. Bump `noiseWatchVersion` in `Sources/NoiseWatchCore/Models.swift` and `CHANGELOG.md`.
+2. Tag `vX.Y.Z` on Forgejo after PR merge.
+3. Update `Formula/noise-watch.rb` in `homebrew-tools` (url tag + revision + license).
+4. Mirror tag to public GitHub `nwalker85/noise-watch` when publication_status requires it.
+5. `brew reinstall nate/tools/noise-watch` and smoke.

@@ -8,12 +8,30 @@ let package = Package(
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "noise-watch", targets: ["NoiseWatch"])
+        .executable(name: "noise-watch", targets: ["NoiseWatchCLI"]),
+        .library(name: "NoiseWatchCore", targets: ["NoiseWatchCore"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
     ],
     targets: [
+        .target(
+            name: "NoiseWatchCore",
+            dependencies: [],
+            linkerSettings: [
+                .linkedLibrary("sqlite3"),
+            ]
+        ),
         .executableTarget(
-            name: "NoiseWatch",
-            path: "Sources/NoiseWatch"
-        )
+            name: "NoiseWatchCLI",
+            dependencies: [
+                "NoiseWatchCore",
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+            ]
+        ),
+        .testTarget(
+            name: "NoiseWatchCoreTests",
+            dependencies: ["NoiseWatchCore"]
+        ),
     ]
 )

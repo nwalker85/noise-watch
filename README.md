@@ -1,45 +1,63 @@
 # noise-watch
 
-`noise-watch` is a macOS CLI for identifying which local apps are producing
-audio or notification noise.
+Who just made noise on this Mac.
 
-It polls CoreAudio process clients, decodes recent Notification Center records,
-and prints the app, bundle ID, notification auth state, and notification text
-when available.
+```sh
+noise-watch
+```
+
+One snapshot: recent CoreAudio output clients + recent Notification Center
+senders. Then exit. That is the whole product.
 
 ## Install
 
-Once the private Forgejo tap is pushed:
+Homebrew (private tap today; public GitHub mirror for installers):
 
 ```sh
 brew tap nate/tools ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/homebrew-tools.git
 brew install nate/tools/noise-watch
 ```
 
+From source:
+
+```sh
+swift build -c release --disable-sandbox
+cp .build/release/noise-watch /usr/local/bin/   # or anywhere on PATH
+```
+
 ## Usage
 
 ```sh
-noise-watch --once --notifications --active-window 300
-noise-watch --notifications --log-hints
-noise-watch --json --interval 0.02
+noise-watch                         # default: one-shot + notifications
+noise-watch --watch                 # live table
+noise-watch --json                  # machine-readable lines
+noise-watch --no-notifications      # audio clients only
+noise-watch --version
 ```
 
-Useful flags:
+## What it does
 
-- `--once`: print one snapshot and exit.
-- `--notifications`: include recent macOS Notification Center senders and text.
-- `--log-hints`: stream short-lived notification and system-sound hints.
-- `--json`: emit machine-readable CoreAudio output events.
-- `--interval seconds`: set the CoreAudio polling interval.
-- `--active-window seconds`: keep recently noisy apps visible for this long.
+- Polls CoreAudio process clients (who is actually holding audio output)
+- Reads Notification Center's on-disk records via the system SQLite library
+- Resolves display names through AppKit (`NSWorkspace` / running apps)
+- Optional live mode for catching short chirps
 
-## Development
+It does not mute apps, edit preferences, or phone home.
 
-```sh
-swift build
-swift run noise-watch --once --notifications
-swift build -c release
-```
+## Layout
 
-The tool is macOS-only because it uses AppKit, CoreAudio, and macOS
-Notification Center storage.
+| Target | Role |
+|--------|------|
+| `NoiseWatchCore` | library: CoreAudio, notifications, formatting |
+| `NoiseWatchCLI` | executable: [ArgumentParser](https://github.com/apple/swift-argument-parser) |
+
+## Project Factory note
+
+There is not yet a `swift-cli` lane in `repo-baselines`. This repo is the living
+precedent (`package-surface.json`). After `0.3.0` lands, promote a
+`templates/swift-cli` baseline from this shape — do not bulk-apply templates
+onto this repo.
+
+## License
+
+MIT

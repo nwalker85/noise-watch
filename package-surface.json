@@ -1,0 +1,19 @@
+{
+  "schema_version": "package-surface.v0.1",
+  "lane": "swift-cli",
+  "language": "swift",
+  "package_manager": "swiftpm",
+  "package_name": "noise-watch",
+  "registry_target": "homebrew-tap",
+  "publish_command": "swift build -c release --disable-sandbox; update nate/tools Formula/noise-watch.rb; brew reinstall noise-watch",
+  "release_trigger": "tag",
+  "ci_gate": "swift build -c release --disable-sandbox; swift test --disable-sandbox; ./scripts/smoke.sh",
+  "ci_lane": "forgejo-actions",
+  "runner_label": "macos",
+  "nix_shell": "none",
+  "nix_flake": "none-until-swift-cli-lane",
+  "semver_policy": "semver-v2-pre-1.0",
+  "owner": "Nathan Walker",
+  "publication_status": "published-private-tap",
+  "notes": "Living swift-cli precedent: NoiseWatchCore library + ArgumentParser CLI + system SQLite3. Promote into repo-baselines/templates/swift-cli after 0.3.0 ships. Public GitHub mirror: nwalker85/noise-watch."
+}
