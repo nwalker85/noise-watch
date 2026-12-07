@@ -8,6 +8,13 @@ This repository owns the Swift source for the `noise-watch` macOS CLI.
 - Package surface: `package-surface.json` (Homebrew tap `nate/tools`)
 - Formula: `nate/homebrew-tools` → `Formula/noise-watch.rb`
 
+## Publication Classification
+
+**Publication classification: open-source project.** Published at
+`nwalker85/noise-watch` under the MIT licence, so anything committed here must
+be publishable: no credentials, customer data, private hostnames, or
+third-party code the MIT licence cannot cover.
+
 ## Guardrails
 
 - Keep the tool macOS-only unless a cross-platform abstraction is explicitly
